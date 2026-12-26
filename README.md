@@ -200,7 +200,7 @@ The launcher icon comes from `tools/make_icon.py`, which draws the hourglass fro
 
 ## License
 
-*Numerone* is licensed under MIT. Copyright (c) 2026 Federico Coscia
+*Numerone* is free software, licensed under the [GNU General Public License v3.0](LICENSE). Copyright (c) 2026 Federico Coscia. Versions up to and including the v1.1.0 release were published under the MIT license.
 
 ## Credits
 
