@@ -6,7 +6,7 @@ import {
 } from './core.js'
 import { languages } from './strings.js'
 
-const VERSION = '1.1.0'
+const VERSION = '1.1.1'
 const SITE = 'https://vincenzopalmisano.net'
 const REVEAL_MS = LENGTH * 40
 const CELEBRATION_MS = 6500
@@ -533,7 +533,7 @@ function renderAbout() {
   overlay.innerHTML = `<div class="page about">${backTitle(S.about, 'settings')}
     <div class="grow"><h1>Numerone</h1><p>${S.version(VERSION)}</p>
     <div class="motto">“${S.motto}”</div>
-    <p class="strong">${S.createdBy}</p><p>${S.builtWith}</p><hr><small>${S.disclaimer}</small></div>
+    <p class="strong">${S.createdBy}</p><p>${S.builtWith}</p><small>${S.license}</small><hr><small>${S.disclaimer}</small></div>
     <small>${S.moreInfo}<a href="${SITE}" target="_blank" rel="noopener">${SITE.slice(8)}</a></small></div>`
 }
 

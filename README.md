@@ -202,6 +202,8 @@ The launcher icon comes from `tools/make_icon.py`, which draws the hourglass fro
 
 *Numerone* is free software, licensed under the [GNU General Public License v3.0](LICENSE). Copyright (c) 2026 Federico Coscia. Versions up to and including the v1.1.0 release were published under the MIT license.
 
+The bundled fonts, Inter and Libre Caslon Text, are licensed under the [SIL Open Font License 1.1](web/OFL.txt).
+
 ## Credits
 
 The app draws on the memorization course and techniques of [Vincenzo Palmisano](https://vincenzopalmisano.net) and 6inTempo S.p.A. For the method itself and everything beyond this small practice tool, visit [vincenzopalmisano.net](https://vincenzopalmisano.net).

@@ -247,6 +247,7 @@ private fun About(onBack: () -> Unit) {
             Spacer(Modifier.height(32.dp))
             Text(S.createdBy, fontSize = 15.sp)
             Text(S.builtWith, Modifier.padding(top = 8.dp), color = Muted, fontSize = 14.sp, textAlign = TextAlign.Center)
+            Text(S.license, Modifier.padding(top = 8.dp), color = Muted, fontSize = 12.sp, lineHeight = 18.sp, textAlign = TextAlign.Center)
             Spacer(Modifier.height(32.dp))
             HorizontalDivider(color = Sand)
             Text(S.disclaimer, Modifier.padding(vertical = 24.dp), color = Muted, fontSize = 12.sp, lineHeight = 18.sp, textAlign = TextAlign.Center)

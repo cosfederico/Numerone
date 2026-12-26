@@ -95,6 +95,7 @@ class Strings(
     val version: (String) -> String,
     val createdBy: String,
     val builtWith: String,
+    val license: String,
     val disclaimer: String,
     val moreInfo: String,
 )
@@ -189,6 +190,7 @@ val It = Strings(
     version = { "Versione $it" },
     createdBy = "Creato da Federico Coscia © 2026",
     builtWith = "Realizzato con Kotlin, Jetpack Compose e Material 3, insieme a Claude Code",
+    license = "Software libero con licenza GPL-3.0. Font Inter e Libre Caslon Text con licenza SIL Open Font License 1.1.",
     disclaimer = "Questa applicazione non è in alcun modo affiliata con la azienda Vincenzo Palmisano 6inTempo, " +
         "è stata realizzata indipendentemente da appassionati dell'ambiente del corso e delle tecniche di memorizzazione.",
     moreInfo = "Per maggiori informazioni, visita il sito ",
@@ -284,6 +286,7 @@ val En = Strings(
     version = { "Version $it" },
     createdBy = "Created by Federico Coscia © 2026",
     builtWith = "Built with Kotlin, Jetpack Compose and Material 3, together with Claude Code",
+    license = "Free software under the GPL-3.0 license. Inter and Libre Caslon Text fonts under the SIL Open Font License 1.1.",
     disclaimer = "This app is in no way affiliated with the company Vincenzo Palmisano 6inTempo; it was made independently " +
         "by enthusiasts of the course and of memorization techniques.",
     moreInfo = "For more information, visit ",

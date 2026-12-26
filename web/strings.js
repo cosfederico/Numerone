@@ -80,6 +80,7 @@ const it = {
   letsGo: 'Iniziamo',
   version: v => `Versione ${v}`,
   createdBy: 'Creato da Federico Coscia © 2026',
+  license: 'Software libero con licenza GPL-3.0. Font Inter e Libre Caslon Text con licenza SIL Open Font License 1.1.',
   disclaimer: 'Questa applicazione non è in alcun modo affiliata con la azienda Vincenzo Palmisano 6inTempo, è stata realizzata ' +
     "indipendentemente da appassionati dell'ambiente del corso e delle tecniche di memorizzazione.",
   moreInfo: 'Per maggiori informazioni, visita il sito ',
@@ -179,6 +180,7 @@ const en = {
   letsGo: "Let's go",
   version: v => `Version ${v}`,
   createdBy: 'Created by Federico Coscia © 2026',
+  license: 'Free software under the GPL-3.0 license. Inter and Libre Caslon Text fonts under the SIL Open Font License 1.1.',
   disclaimer: 'This app is in no way affiliated with the company Vincenzo Palmisano 6inTempo; it was made independently ' +
     'by enthusiasts of the course and of memorization techniques.',
   moreInfo: 'For more information, visit ',

@@ -11,8 +11,8 @@ android {
         applicationId = "it.numerone"
         minSdk = 26
         targetSdk = 37
-        versionCode = 2
-        versionName = "1.1.0"
+        versionCode = 3
+        versionName = "1.1.1"
     }
 
     // The key and its password live outside the repo, in ~/.gradle/gradle.properties; without them the release APK is unsigned.
