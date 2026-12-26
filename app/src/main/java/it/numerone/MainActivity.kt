@@ -112,26 +112,13 @@ class Store(dir: File) {
     private val goalsFile = AtomicFile(File(dir, "goals.json"))
     private val settingsFile = AtomicFile(File(dir, "settings.json"))
 
-    fun loadRuns(): List<Run> = runsFile.read()?.let { JSONArray(it) }?.objects()?.map {
-        Run(it.getLong("time"), it.getLong("millis"), it.getString("number"), it.getString("input"))
-    } ?: emptyList()
+    fun loadRuns(): List<Run> = runsFile.read()?.let { JSONArray(it) }?.toRuns() ?: emptyList()
 
-    fun saveRuns(runs: List<Run>) = runsFile.write(JSONArray(runs.map {
-        JSONObject().put("time", it.time).put("millis", it.millis).put("number", it.number).put("input", it.input)
-    }).toString())
+    fun saveRuns(runs: List<Run>) = runsFile.write(runs.toJson().toString())
 
-    fun loadGoals(): Goals = goalsFile.read()?.let { JSONObject(it) }?.let { o ->
-        Goals(
-            if (o.has("target")) o.getLong("target") else null,
-            o.getJSONArray("reached").objects().map { Reached(it.getLong("target"), it.getLong("time"), it.getLong("millis")) },
-        )
-    } ?: Goals()
+    fun loadGoals(): Goals = goalsFile.read()?.let { JSONObject(it) }?.toGoals() ?: Goals()
 
-    fun saveGoals(goals: Goals) = goalsFile.write(
-        JSONObject().put("target", goals.target).put("reached", JSONArray(goals.reached.map {
-            JSONObject().put("target", it.target).put("time", it.time).put("millis", it.millis)
-        })).toString()
-    )
+    fun saveGoals(goals: Goals) = goalsFile.write(goals.toJson().toString())
 
     /** The stored name is re-validated on load, so a tampered file can't smuggle anything else in. */
     fun loadSettings(defaultLang: String): Settings = settingsFile.read()?.let { JSONObject(it) }?.let { o ->
@@ -139,8 +126,6 @@ class Store(dir: File) {
     } ?: Settings(lang = defaultLang)
 
     fun saveSettings(settings: Settings) = settingsFile.write(JSONObject().put("name", settings.name).put("lang", settings.lang).toString())
-
-    private fun JSONArray.objects() = List(length()) { getJSONObject(it) }
 
     private fun AtomicFile.read(): String? = try {
         String(readFully())
@@ -256,6 +241,12 @@ fun App(store: Store) {
                         Box(Modifier.statusBarsPadding().imePadding()) {
                             SettingsScreen(
                                 settings, ::updateSettings,
+                                data = Data(runs, goals),
+                                onImport = {
+                                    runs = it.runs
+                                    store.saveRuns(runs)
+                                    updateGoals(it.goals)
+                                },
                                 onDeleteAll = {
                                     runs = emptyList()
                                     store.saveRuns(runs)

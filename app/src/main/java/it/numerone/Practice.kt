@@ -1,6 +1,7 @@
 package it.numerone
 
 import android.os.SystemClock
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
@@ -29,19 +30,23 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.text.selection.LocalTextSelectionColors
 import androidx.compose.foundation.text.selection.TextSelectionColors
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
@@ -50,6 +55,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -129,10 +135,12 @@ fun PracticeScreen(runs: List<Run>, reached: List<Reached>, name: String, onRun:
         phase = Phase.Ready
     }
 
+    BackHandler(phase == Phase.Ready) { phase = Phase.Idle }
+
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().padding(horizontal = 24.dp)) {
             Text(
-                "“${S.motto}”", Modifier.fillMaxWidth().padding(top = TITLE_TOP + 20.dp),
+                "“${S.motto}”", Modifier.fillMaxWidth().padding(top = TITLE_TOP + 4.dp).heightIn(min = 48.dp).wrapContentHeight(), // centered on the 48dp settings gear
                 color = Muted, fontFamily = Sans, fontWeight = FontWeight.Light, fontSize = 10.sp, letterSpacing = 1.4.sp,
                 textAlign = TextAlign.Center,
             )
@@ -142,12 +150,12 @@ fun PracticeScreen(runs: List<Run>, reached: List<Reached>, name: String, onRun:
                 label = "start",
             ) { idle ->
                 if (idle) Column(Modifier.fillMaxSize(), Arrangement.Center, Alignment.CenterHorizontally) {
-                    Text(S.numerone, fontFamily = Serif, fontSize = 64.sp)
+                    Text(S.numerone, fontFamily = Serif, autoSize = TextAutoSize.StepBased(maxFontSize = 64.sp), maxLines = 1, softWrap = false)
                     Text(S.idleSubtitle(name), color = Muted, textAlign = TextAlign.Center)
                 }
                 else Box(Modifier.fillMaxSize(), Alignment.Center) { Column(Modifier.verticalScroll(rememberScrollState()).padding(vertical = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     val elapsed = when (phase) {
-                        Phase.Ready -> 0L
+                        Phase.Idle, Phase.Ready -> 0L // Idle: still fading out after going back
                         Phase.Memorizing -> (now - start).coerceAtLeast(0)
                         else -> millis
                     }
@@ -162,7 +170,7 @@ fun PracticeScreen(runs: List<Run>, reached: List<Reached>, name: String, onRun:
                         label = "recall",
                     ) { recall ->
                         when {
-                            !recall -> Memorize(number, phase == Phase.Ready, name)
+                            !recall -> Memorize(number, phase <= Phase.Ready, name)
                             phase == Phase.Recall -> Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                                 Label(S.writeNumber)
                                 DigitInput(input) { input = it }
@@ -186,6 +194,10 @@ fun PracticeScreen(runs: List<Run>, reached: List<Reached>, name: String, onRun:
                     }
                 }
             }
+        }
+
+        if (phase == Phase.Ready) IconButton({ phase = Phase.Idle }, Modifier.padding(top = TITLE_TOP + 4.dp, start = 8.dp)) {
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, S.back, tint = Muted)
         }
 
         val goal = reached.firstOrNull { it.time == time }

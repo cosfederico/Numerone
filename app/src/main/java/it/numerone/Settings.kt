@@ -1,6 +1,8 @@
 package it.numerone
 
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -55,13 +57,22 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import java.time.LocalDate
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 private val languages = listOf("it" to "Italiano", "en" to "English")
 private const val SITE = "https://vincenzopalmisano.net"
 
 /** Settings, with the About page as a sub-page. Changes apply immediately. */
 @Composable
-fun SettingsScreen(settings: Settings, onChange: (Settings) -> Unit, onDeleteAll: () -> Unit, onClose: () -> Unit) {
+fun SettingsScreen(
+    settings: Settings, onChange: (Settings) -> Unit, data: Data, onImport: (Data) -> Unit, onDeleteAll: () -> Unit, onClose: () -> Unit,
+) {
     var about by rememberSaveable { mutableStateOf(false) }
     BackHandler { if (about) about = false else onClose() }
     AnimatedContent(
@@ -73,12 +84,15 @@ fun SettingsScreen(settings: Settings, onChange: (Settings) -> Unit, onDeleteAll
         label = "settings",
     ) { showAbout ->
         if (showAbout) About { about = false }
-        else SettingsList(settings, onChange, onDeleteAll, onClose) { about = true }
+        else SettingsList(settings, onChange, data, onImport, onDeleteAll, onClose) { about = true }
     }
 }
 
 @Composable
-private fun SettingsList(settings: Settings, onChange: (Settings) -> Unit, onDeleteAll: () -> Unit, onClose: () -> Unit, onAbout: () -> Unit) {
+private fun SettingsList(
+    settings: Settings, onChange: (Settings) -> Unit, data: Data, onImport: (Data) -> Unit, onDeleteAll: () -> Unit, onClose: () -> Unit,
+    onAbout: () -> Unit,
+) {
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp)) {
         BackTitle(S.settings, onClose)
@@ -90,6 +104,9 @@ private fun SettingsList(settings: Settings, onChange: (Settings) -> Unit, onDel
         Spacer(Modifier.height(24.dp))
         Label(S.language)
         LanguageChips(settings.lang) { onChange(settings.copy(lang = it)) }
+
+        Spacer(Modifier.height(24.dp))
+        DataSection(data, onImport)
 
         Spacer(Modifier.height(24.dp))
         HorizontalDivider(color = Sand)
@@ -119,6 +136,64 @@ private fun SettingsList(settings: Settings, onChange: (Settings) -> Unit, onDel
         },
         dismissButton = { TextButton({ confirmDelete = false }) { Text(S.cancel) } },
     )
+}
+
+/** Export and import through the system file picker, which needs no permission. */
+@Composable
+private fun DataSection(data: Data, onImport: (Data) -> Unit) {
+    var message by rememberSaveable { mutableStateOf<String?>(null) }
+    val resolver = LocalContext.current.contentResolver
+    val scope = rememberCoroutineScope()
+    val strings = S
+    val current by rememberUpdatedState(data)
+
+    val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri != null) scope.launch {
+            try {
+                val text = current.export()
+                withContext(Dispatchers.IO) { resolver.openOutputStream(uri, "wt")!!.use { it.write(text.toByteArray()) } }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                message = strings.exportFailed
+            }
+        }
+    }
+    val import = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) scope.launch {
+            message = try {
+                val imported = withContext(Dispatchers.IO) { parseExport(resolver.openInputStream(uri)!!.use { String(it.readBytes()) }) }
+                val merged = current.merge(imported)
+                val added = merged.runs.size - current.runs.size
+                onImport(merged)
+                strings.imported(added)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                strings.importFailed
+            }
+        }
+    }
+
+    Label(S.data)
+    Text(S.dataHint, Modifier.padding(top = 4.dp, bottom = 12.dp), color = Muted, fontSize = 14.sp, lineHeight = 21.sp)
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        val button = Modifier.weight(1f).height(52.dp)
+        val border = BorderStroke(1.5.dp, Ink)
+        OutlinedButton({ export.launch("numerone-${LocalDate.now()}.json") }, button, border = border) { Text(S.exportData, fontSize = 16.sp) }
+        // Older Android versions don't know the JSON type and report such files as one of the other two.
+        OutlinedButton({ import.launch(arrayOf("application/json", "application/octet-stream", "text/plain")) }, button, border = border) {
+            Text(S.importData, fontSize = 16.sp)
+        }
+    }
+
+    message?.let {
+        AlertDialog(
+            onDismissRequest = { message = null },
+            text = { Text(it, color = Muted) },
+            confirmButton = { TextButton({ message = null }) { Text(S.ok) } },
+        )
+    }
 }
 
 /** Name input: every keystroke goes through [cleanName], so nothing but letters and a few separators can be typed or pasted. */

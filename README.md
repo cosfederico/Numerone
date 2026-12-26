@@ -7,12 +7,13 @@
 </p>
 
 <p align="center">
-  <b>An Android app for practicing number memorization.</b><br>
+  <b>An app for practicing number memorization, on Android and iPhone.</b><br>
   <sub>VIVI OGNI GIORNO COME SE FOSSE IL PRIMO</sub>
 </p>
 
 <p align="center">
   <img alt="Android 8.0+" src="https://img.shields.io/badge/Android-8.0%2B-3ddc84?style=flat-square&logo=android&logoColor=white">
+  <img alt="iOS 16+ web app" src="https://img.shields.io/badge/iOS-16%2B%20web%20app-2a2623?style=flat-square&logo=apple&logoColor=white">
   <img alt="Kotlin" src="https://img.shields.io/badge/Kotlin-7f52ff?style=flat-square&logo=kotlin&logoColor=white">
   <img alt="Jetpack Compose and Material 3" src="https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285f4?style=flat-square&logo=jetpackcompose&logoColor=white">
   <img alt="Works offline, no permissions" src="https://img.shields.io/badge/works-offline-c9a646?style=flat-square">
@@ -20,11 +21,18 @@
 </p>
 
 <p align="center">
-  <a href="#features">Features</a> ·
-  <a href="#get-started">Get started</a> ·
-  <a href="#license">License</a> ·
-  <a href="#credits">Credits</a>
+  <a href="https://cosfederico.github.io/Numerone/"><b>📱 Open on iPhone</b></a> ·
+  <a href="https://github.com/cosfederico/Numerone/releases/latest"><b>🤖 Download for Android</b></a>
 </p>
+
+## Contents
+
+- [📱 **iPhone and iPad (iOS)**: install in one minute](#iphone-and-ipad)
+- [🤖 Android](#android)
+- [Features](#features)
+- [Get started (for developers)](#get-started)
+- [License](#license)
+- [Credits](#credits)
 
 <br>
 
@@ -69,6 +77,28 @@ Memorizing a long number sounds like a party trick, until you learn how to do it
     </td>
   </tr>
 </table>
+
+<br>
+
+## iPhone and iPad
+
+Numerone isn't on the App Store: on Apple devices it is a **free web app** that you add to your Home Screen. It then has its own icon, opens full screen and works offline. You don't need an account or a computer, only iOS or iPadOS 16 or later.
+
+1. Open **[cosfederico.github.io/Numerone](https://cosfederico.github.io/Numerone/)** in **Safari**.
+2. Tap the **Share** button (the square with an arrow pointing up). If you don't see it, tap **•••** first.
+3. Scroll down and tap **Add to Home Screen**, then **Add**.
+4. Open **Numerone** from its new icon, enter your name and start.
+
+> [!IMPORTANT]
+> Install it before you start practicing. The Home Screen app and the Safari page keep separate data, so results made in Safari don't appear in the app. If you already have some, use **Settings > Export** in Safari and **Settings > Import** in the app.
+
+**Your data** stays only on your device, and removing the icon can delete it. Use **Settings > Export** now and then to keep a copy. The same file works on Android too, so you can move your results between phones.
+
+**Updates** arrive by themselves the next time you open the app online.
+
+## Android
+
+Download the APK from the **[latest release](https://github.com/cosfederico/Numerone/releases/latest)**, open it on your phone and allow the installation if Android asks. Requires Android 8.0 or later.
 
 <br>
 
@@ -151,10 +181,18 @@ The code lives in `app/src/main/java/it/numerone`:
 | `Numerone.kt` | Number generation, time formatting, goal logic |
 | `Practice.kt` | The run: memorize, recall, check, celebrate |
 | `Goal.kt` | Target time, record, reached goals |
+| `Export.kt` | JSON storage format, export and import |
 | `Results.kt` | Charts, filters and history |
 | `Settings.kt` | Name, language, data deletion, About |
 | `Strings.kt` | All texts, in Italian and English |
 | `MainActivity.kt` | Theme, storage and tab navigation |
+
+The web app is plain HTML, CSS and JavaScript in `web/`, with no build step. Every push to `main` that changes it is tested and published to GitHub Pages.
+
+```bash
+python -m http.server -d web        # open http://localhost:8000
+node --test web/core.test.mjs       # unit tests for the web logic
+```
 
 The launcher icon comes from `tools/make_icon.py`, which draws the hourglass from the app's own serif digits (it needs `fontTools`).
 

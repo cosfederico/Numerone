@@ -2,6 +2,7 @@ package it.numerone
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.random.Random
@@ -48,6 +49,30 @@ class NumeroneTest {
         assertEquals(null, validName("  -- "))
         assertEquals(MAX_NAME, cleanName("a".repeat(100)).length)
         assertEquals("Ann ", cleanName("Ann\u0000\u202E  "))
+    }
+
+    @Test
+    fun exportRoundTripsAndMergesWithoutLosingAnything() {
+        val n = "12345678901234567890"
+        val old = Data(listOf(Run(1, 10, n, n), Run(3, 30, n, "")), Goals(5, listOf(Reached(40, 3, 30))))
+        val imported = parseExport(old.export())
+        assertEquals(old, imported)
+        val merged = Data(listOf(Run(2, 20, n, n)), Goals()).merge(imported)
+        assertEquals(listOf(1L, 2L, 3L), merged.runs.map { it.time })
+        assertEquals(old.goals, merged.goals)
+        assertEquals(merged, merged.merge(imported)) // importing twice adds nothing
+        assertEquals(9L, Data(emptyList(), Goals(9)).merge(imported).goals.target)
+    }
+
+    @Test
+    fun importsWebExportsAndRejectsAnythingElse() {
+        fun file(runs: String, goals: String = """{"target":null,"reached":[]}""") = """{"app":"numerone","runs":$runs,"goals":$goals}"""
+        val run = """{"time":1,"millis":10,"number":"12345678901234567890","input":"12"}"""
+        assertEquals(Data(listOf(Run(1, 10, "12345678901234567890", "12")), Goals()), parseExport(file("[$run]"))) // as web/core.js writes it
+        listOf(
+            "x", "{}", "[]", file("[null]"), file("[${run.replace("1234567890\"", "<b>\"")}]"), file("[${run.replace(":10", ":-1")}]"),
+            file("[]", "null"), file("[]", """{"reached":[{}]}"""), file("[]").replace("numerone", "other"),
+        ).forEach { assertThrows(it, Exception::class.java) { parseExport(it) } }
     }
 
     @Test
