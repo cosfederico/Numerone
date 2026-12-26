@@ -15,6 +15,17 @@ android {
         versionName = "1.1.0"
     }
 
+    // The key and its password live outside the repo, in ~/.gradle/gradle.properties; without them the release APK is unsigned.
+    providers.gradleProperty("NUMERONE_KEYSTORE").orNull?.let { keystore ->
+        val release = signingConfigs.create("release") {
+            storeFile = file(keystore)
+            storePassword = providers.gradleProperty("NUMERONE_KEYSTORE_PASSWORD").get()
+            keyAlias = "numerone"
+            keyPassword = storePassword
+        }
+        buildTypes.getByName("release") { signingConfig = release }
+    }
+
     buildFeatures { compose = true }
 }
 
